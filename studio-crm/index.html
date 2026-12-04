@@ -128,6 +128,35 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
 .toast[hidden]{display:none}
 .toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;min-height:36px;padding:0 10px;cursor:pointer;font-weight:600}
 .note{font-size:13px;color:var(--soft);margin-top:14px}
+.mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.mhead h2{margin:0}
+.mail{list-style:none;margin:8px 0 0;padding:0}
+.mail>li{border-top:1px solid var(--line)}
+.mail details>summary{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:11px 2px;cursor:pointer;list-style:none}
+.mail summary::-webkit-details-marker{display:none}
+.mail summary:hover{background:var(--hi)}
+.mail .who{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail .sbj{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail .sbj small{color:var(--soft);font-size:14px;margin-left:6px}
+.mail time{font-size:13px;color:var(--soft);white-space:nowrap}
+.mail .body{padding:4px 2px 14px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.mail .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.badge{font-size:12px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--hi);border:1px solid var(--line);margin-right:6px;white-space:nowrap}
+.state{padding:14px;border-radius:8px;background:var(--hi);margin-top:10px}
+.state.err{background:color-mix(in srgb,var(--brick) 10%,var(--panel));}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin:12px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--panel)}
+.opt:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--brick);flex:none}
+.opt b{display:block}
+.opt small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.opt small.ok{color:#2f8a4f}
+.row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:8px}
+.row label{display:flex;gap:8px;align-items:center}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--brick)}
+.stack2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.lead-in li{align-items:center}
+@media(max-width:760px){.stack2{grid-template-columns:minmax(0,1fr)}.mail details>summary{grid-template-columns:minmax(0,1fr) auto}.mail .sbj{grid-column:1/-1;grid-row:2}}
 @media(max-width:980px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3>:last-child{grid-column:1/-1}}
 @media(max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:minmax(0,1fr)}.sync{width:100%;margin-left:0;order:9}.board{grid-auto-columns:78%}}
@@ -140,6 +169,7 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
   <nav class="nav" aria-label="Main">
     <a href="#dashboard" id="n-dash">Dashboard</a>
     <a href="#clients" id="n-clients">Clients</a>
+    <a href="#connections" id="n-conn">Settings</a>
   </nav>
   <button class="btn pri sm" type="button" data-act="new">+ New client</button>
   <span class="sync" id="sync">Connecting…</span>
@@ -174,6 +204,23 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
 <datalist id="plats"><option>Webflow</option><option>Shopify</option><option>WordPress</option><option>Squarespace</option><option>Framer</option><option>Custom (Next.js)</option></datalist>
 <datalist id="taglist"></datalist>
 <input type="file" id="shotfile" accept="image/png,image/jpeg,image/webp" hidden>
+<dialog id="impd">
+  <form id="impf" method="dialog">
+    <h2>Import an email</h2>
+    <p class="sub" style="margin-bottom:14px">Works with any email system: save the email as a .eml file (Download, or Save as, in most mail apps) or paste its text. It is saved with this client, so everyone with access to the CRM can read it.</p>
+    <div class="fgrid">
+      <label class="full">Email file (.eml or .txt)<input id="i-file" type="file" accept=".eml,.txt,message/rfc822,text/plain"></label>
+      <label>From<input id="i-from" type="text" maxlength="200"></label>
+      <label>Date<input id="i-date" type="date"></label>
+      <label class="full">Subject<input id="i-subj" type="text" maxlength="200"></label>
+      <label class="full">Message<textarea id="i-body" style="min-height:160px" maxlength="20000"></textarea></label>
+    </div>
+    <div class="fend">
+      <button class="btn ghost" type="button" data-act="impclose">Cancel</button>
+      <button class="btn pri" type="submit">Save to client</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="toast-b" hidden>Undo</button></div>
 
 <script>
@@ -219,6 +266,7 @@ function norm(o,id){
   c.tags=Array.isArray(c.tags)?c.tags.map(String).filter(Boolean):[];
   c.tasks=Array.isArray(c.tasks)?c.tasks.filter(t=>t&&t.t).map(t=>({t:String(t.t),d:!!t.d})):[];
   c.log=Array.isArray(c.log)?c.log.filter(l=>l&&l.t).map(l=>({at:+l.at||0,t:String(l.t)})):[];
+  c.emails=Array.isArray(c.emails)?c.emails.filter(m=>m&&typeof m==='object').map(m=>({from:String(m.from||''),subject:String(m.subject||''),at:+m.at||0,body:String(m.body||'').slice(0,1500),src:String(m.src||'Imported')})):[];
   c.value=+c.value||0;c.pages=+c.pages||0;c.sample=!!c.sample;
   return c;
 }
@@ -257,6 +305,7 @@ function vDash(){
    <div class="kpi"><span>Live sites</span><strong>${live.length}</strong><small>${clients.filter(c=>c.stage==='Maintenance').length} on care plans</small></div>
   </div>
   <div class="board" role="list" aria-label="Pipeline by stage">${STAGES.map(s=>{const cs=clients.filter(c=>c.stage===s);return `<section class="col" data-stage="${s}" role="listitem" aria-label="${s}"><div class="colh" style="--c:${SC[s]}"><span class="dot"></span>${s}<em>${cs.length} · ${kmoney(sum(cs))}</em></div>${cs.map(c=>`<a class="card" href="#c-${c.id}" draggable="true" data-id="${c.id}"><div class="shot">${shot(c)}</div><div class="in"><b>${esc(c.name)}</b><div class="meta"><span>${money(c.value)}</span>${dueTag(c)}</div>${tagHtml(c)}</div></a>`).join('')}</section>`}).join('')}</div>
+  <div class="panel" id="leadmail" style="margin-top:16px">${leadHtml()}</div>
   <div class="grid3">
    <div class="panel"><h2>Value by stage</h2>${byStage.map(b=>`<div class="bar" style="--c:${SC[b.s]}"><span>${b.s}</span><div class="tr"><div style="width:${b.v/maxV*100}%"></div></div><span>${money(b.v)}</span></div>`).join('')}</div>
    <div class="panel"><h2>Upcoming deadlines</h2>${upcoming.length?`<ul class="list">${upcoming.map(c=>{const d=daysTo(c.due);return `<li><span class="when ${d<0?'late':''}">${fD(c.due)}</span><span><a href="#c-${c.id}">${esc(c.name)}</a><small>${c.stage} · ${d<0?Math.abs(d)+' days overdue':d===0?'today':'in '+plural(d,'day')}</small></span></li>`}).join('')}</ul>`:'<p class="sub">No open deadlines.</p>'}</div>
@@ -317,7 +366,8 @@ function vClient(c){
     <form id="notef"><textarea id="newnote" placeholder="Call notes, feedback, decisions…" aria-label="New note" maxlength="2000"></textarea><div class="fend" style="margin-top:8px"><button class="btn sm" type="submit">Add note</button></div></form>
     ${c.log.length?`<ul class="list log">${[...c.log].sort((a,b)=>b.at-a.at).map(l=>`<li><time>${new Date(l.at).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</time>${esc(l.t)}</li>`).join('')}</ul>`:'<p class="sub">No notes yet.</p>'}
    </div>
-  </div>`;
+  </div>
+  <div class="panel" id="mailbox" style="margin-top:16px">${mailHtml(c)}</div>`;
 }
 
 /* ---------- routing ---------- */
@@ -325,11 +375,14 @@ function route(){
   const h=location.hash.slice(1)||'dashboard',v=$('#view');
   $('#n-dash').toggleAttribute('aria-current',h==='dashboard');
   $('#n-clients').toggleAttribute('aria-current',h==='clients');
+  $('#n-conn').toggleAttribute('aria-current',h==='connections');
+  if(h==='connections'){v.innerHTML=vConn();return}
   $('#taglist').innerHTML=allTags().map(([t])=>`<option value="${esc(t)}"></option>`).join('');
   if(mode==='loading'){v.innerHTML='<p class="sub">Loading clients…</p>';return}
-  if(h.startsWith('c-')){v.innerHTML=vClient(byId(h.slice(2)));const s=$('#cstage');if(s)s.onchange=()=>setStage(cur(),s.value);return}
+  if(h.startsWith('c-')){const c=byId(h.slice(2));v.innerHTML=vClient(c);const s=$('#cstage');if(s)s.onchange=()=>setStage(cur(),s.value);if(c)ensureMail([c]);return}
   if(h==='clients'){v.innerHTML=vClients();$('#so').value=filt.sort;listClients();return}
   v.innerHTML=vDash();
+  ensureMail(leads());
 }
 function render(){
   const a=document.activeElement,id=a&&a.id,val=a&&a.value;
@@ -427,6 +480,13 @@ document.addEventListener('click',e=>{
   else if(a==='untask'&&c){const old=c,tasks=c.tasks.filter((_,j)=>j!==i);persist(Object.assign({},c,{tasks}));toast('Task deleted',()=>persist(old))}
   else if(a==='clearsample'){const gone=clients.filter(x=>x.sample);clients=clients.filter(x=>!x.sample);if(mode==='local'){try{localStorage.setItem(LS,JSON.stringify(clients))}catch(err){}}else if(!readOnly)gone.forEach(x=>{queue[x.id]=(queue[x.id]||Promise.resolve()).then(()=>db.collection('clients').doc(x.id).delete()).catch(()=>{})});route();toast(`Removed ${plural(gone.length,'sample client')}`,()=>gone.forEach(x=>persist(x)))}
   else if(a==='shot'&&c)$('#shotfile').click();
+  else if(a==='refreshmail'&&c)fetchMail(c,true);
+  else if(a==='refreshleads')leads().forEach(x=>fetchMail(x,true));
+  else if(a==='testmail')testMail();
+  else if(a==='impopen'&&c)openImport();
+  else if(a==='impclose')$('#impd').close();
+  else if(a==='keepmail'&&c){const m=(mail[c.id]&&mail[c.id].items||[])[i];if(m)saveEmail(c,{from:m.from,subject:m.subject,at:m.at,body:m.snippet,src:PROV[eset.prov]?PROV[eset.prov].label:'Email'})}
+  else if(a==='delmail'&&c){const old=c,emails=c.emails.filter((_,j)=>j!==i);persist(Object.assign({},c,{emails}));toast('Email removed from client',()=>persist(old))}
   else if(a==='unshot'&&c){const n=Object.assign({},c);delete n.shot;persist(n,'Screenshot removed')}
 });
 document.addEventListener('submit',e=>{
@@ -443,13 +503,16 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(e.target.id==='fs'){filt.stage=e.target.value;listClients()}
   if(e.target.id==='so'){filt.sort=e.target.value;listClients()}
+  if(e.target.name==='prov'){eset.prov=e.target.value;saveE();for(const k in mail)delete mail[k];route()}
+  if(e.target.id==='e-dom'){eset.domain=e.target.checked;saveE();for(const k in mail)delete mail[k]}
+  if(e.target.id==='e-max'){eset.max=+e.target.value||15;saveE();for(const k in mail)delete mail[k]}
 });
 $('#shotfile').addEventListener('change',async e=>{
   const f=e.target.files[0],c=cur();e.target.value='';if(!f||!c)return;
   try{
     const img=await createImageBitmap(f),w=Math.min(800,img.width),h=Math.round(img.height*w/img.width),hh=Math.min(h,Math.round(w*1.6));
     const cv=document.createElement('canvas');cv.width=w;cv.height=hh;cv.getContext('2d').drawImage(img,0,0,w,h);
-    let q=.78,url=cv.toDataURL('image/jpeg',q);while(url.length>180000&&q>.35){q-=.1;url=cv.toDataURL('image/jpeg',q)}
+    let q=.78,url=cv.toDataURL('image/jpeg',q);while(url.length>150000&&q>.35){q-=.1;url=cv.toDataURL('image/jpeg',q)}
     persist(Object.assign({},c,{shot:url}),'Screenshot saved');
   }catch(err){toast('That image could not be read')}
 });
@@ -460,7 +523,202 @@ document.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.cl
 document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('.col');document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'));if(col&&dragId){e.preventDefault();setStage(byId(dragId),col.dataset.stage)}dragId=null});
 document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
 
-route();boot();
+/* ---------- email ---------- */
+const PROV={
+ gmail:{label:'Gmail',server:'Gmail',search:'search_threads',kind:'gmail',note:'Google Workspace or personal Gmail'},
+ outlook:{label:'Outlook',server:'Microsoft 365',search:'outlook_email_search',kind:'outlook',note:'Outlook and Exchange, through the Microsoft 365 connector'},
+ gleang:{label:'Gmail via Glean',server:'Glean',search:'gmail_search',kind:'gmail',note:'If your company connects email through Glean'},
+ gleano:{label:'Outlook via Glean',server:'Glean',search:'outlook_search',kind:'outlook',note:'If your company connects email through Glean'}
+};
+const ES='studio-crm-email';
+const PUBLIC=/^(gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|icloud|me|mac|aol|proton|protonmail|pm|gmx|zoho|fastmail|hey|mail|yandex)\./i;
+let eset={prov:'',domain:true,max:15};
+try{Object.assign(eset,JSON.parse(localStorage.getItem(ES)||'{}'))}catch(e){}
+const saveE=()=>{try{localStorage.setItem(ES,JSON.stringify(eset))}catch(e){}};
+let mcp=null,mcpReady=false,tools=new Map();
+const mail={},schemas={};
+const leads=()=>clients.filter(c=>PIPE.includes(c.stage)&&c.email).slice(0,6);
+const domainOf=a=>{const d=(String(a).split('@')[1]||'').trim().toLowerCase();return d&&!PUBLIC.test(d)?d:''};
+async function bootMail(){
+  try{mcp=window.claude&&await window.claude.use('mcp')}catch(e){mcp=null}
+  if(mcp){try{const r=await mcp.listTools();tools=new Map((r.servers||[]).map(x=>[x.server,{auth:x.authStatus,names:new Set((x.tools||[]).map(t=>t.name))}]))}catch(e){}}
+  mcpReady=true;render();
+}
+function pStatus(k){
+  const p=PROV[k];if(!p)return {ok:false,t:'No email account chosen.'};
+  if(!mcpReady)return {ok:false,t:'Checking connectors…'};
+  if(!mcp)return {ok:false,t:'Email connectors are not available in this view. Open the CRM on claude.ai while signed in.'};
+  const x=tools.get(p.server);
+  if(!x||!x.names.size)return {ok:false,t:`${p.server} isn’t connected. Add it in claude.ai Settings → Connectors, then reload this page.`};
+  if(x.auth==='needs_reauth')return {ok:false,t:`Reconnect ${p.server} in claude.ai Settings → Connectors.`};
+  if(!x.names.has(p.search))return {ok:false,t:`This ${p.server} connector doesn’t offer email search (${p.search}).`};
+  return {ok:true,t:x.auth==='connected'?'Connected':'Ready. claude.ai asks you to allow access the first time.'};
+}
+async function inputFor(p,q){
+  const key=p.server+'/'+p.search;
+  if(!(key in schemas)){try{schemas[key]=(await mcp.describeTool(p.server,p.search)).inputSchema||null}catch(e){schemas[key]=null}}
+  const sch=schemas[key]||{},props=sch.properties||{},keys=Object.keys(props);
+  const qk=['query','q','search','searchQuery','search_query','queryString','keywords','text'].find(k=>keys.includes(k))||keys.find(k=>props[k]&&props[k].type==='string'&&(sch.required||[]).includes(k))||'query';
+  const inp={[qk]:q};
+  const lk=['max_results','maxResults','limit','top','pageSize','page_size','count','size'].find(k=>keys.includes(k));
+  if(lk)inp[lk]=eset.max;
+  return inp;
+}
+const sv=v=>v==null?'':typeof v==='string'?v:typeof v==='number'?String(v):Array.isArray(v)?v.map(sv).filter(Boolean).join(', '):typeof v==='object'?(v.emailAddress?sv(v.emailAddress):(v.name&&(v.address||v.email))?`${v.name} <${v.address||v.email}>`:sv(v.name||v.address||v.email||v.text||v.content||v.value||'')):'';
+function findList(x,d){
+  d=d||0;if(d>5||!x||typeof x!=='object')return null;
+  if(Array.isArray(x))return x.length&&x.every(i=>i&&typeof i==='object')?x:null;
+  for(const k of ['threads','messages','emails','results','items','value','data','hits','documents'])if(Array.isArray(x[k]))return x[k];
+  for(const v of Object.values(x)){const r=findList(v,d+1);if(r)return r}
+  return null;
+}
+function normMsg(o){
+  if(!o||typeof o!=='object')return null;
+  const m=Array.isArray(o.messages)&&o.messages.length?Object.assign({},o.messages[o.messages.length-1],o):o;
+  const H={};(m.headers||(m.payload&&m.payload.headers)||[]).forEach(h=>{if(h&&h.name)H[String(h.name).toLowerCase()]=h.value});
+  const g=(...ks)=>{for(const k of ks){const v=sv(m[k]!==undefined?m[k]:H[k.toLowerCase()]);if(v)return v}return ''};
+  const d=g('date','receivedDateTime','sentDateTime','internalDate','lastMessageDate','last_message_date','timestamp','updatedAt','created_at','time');
+  const at=/^\d{12,13}$/.test(d)?+d:/^\d{9,10}$/.test(d)?d*1000:Date.parse(d);
+  const link=g('webLink','url','link','permalink');
+  return {subject:g('subject','title','topic')||'(no subject)',from:g('from','sender','fromAddress','from_address','author'),at:isNaN(at)?0:at,snippet:g('snippet','bodyPreview','preview','summary','plaintextBody','body','text','content').replace(/\s+/g,' ').trim().slice(0,1500),link:okUrl(link)?link:'',n:Array.isArray(o.messages)?o.messages.length:0};
+}
+function errText(e,p){
+  const c=e&&e.code,s=p.server;
+  return c==='needs_reauth'?`Reconnect ${s} in claude.ai Settings → Connectors, then refresh.`
+   :c==='server_not_connected'?`${s} isn’t connected. Add it in claude.ai Settings → Connectors, then reload this page.`
+   :c==='selection_required'?`You have more than one ${s} connector. Pick one when claude.ai asks, then refresh.`
+   :c==='not_in_manifest'||c==='approval_required'||c==='consent_required'?`Email access wasn’t allowed for this page. Press Refresh to be asked again.`
+   :c==='blocked_by_policy'?`Your organization blocks this email tool.`
+   :c==='server_unavailable'||c==='rate_limited'?`${s} didn’t respond. Try again in a moment.`
+   :c==='tool_error'?`${s} reported a problem: ${String(e.message||'').slice(0,200)}`
+   :c==='not_granted'||c==='capability_disabled'||c==='capability_removed'?'Email connectors are not available in this view.'
+   :`Couldn’t load email${c?' ('+c+')':''}.`;
+}
+async function search(p,q,force){
+  const inp=await inputFor(p,q);
+  for(let n=0;;n++){
+    try{return await mcp.callTool(p.server,p.search,inp,{cache:{staleTime:300000,gcTime:900000,refresh:!!force}})}
+    catch(e){if(n||!e||!e.retryable)throw e;await new Promise(r=>setTimeout(r,Math.min(e.retryAfterMs||1200,8000)+Math.random()*600))}
+  }
+}
+function queryFor(p,c){
+  const a=c.email.trim(),d=eset.domain?domainOf(a):'';
+  return p.kind==='gmail'?(d?`from:${d} OR to:${d}`:`from:${a} OR to:${a}`):(d||a);
+}
+async function fetchMail(c,force){
+  const p=PROV[eset.prov];if(!p||!c||!c.email||!pStatus(eset.prov).ok)return;
+  mail[c.id]=Object.assign({},mail[c.id],{state:'loading'});paintMail(c.id);
+  try{
+    const r=await search(p,queryFor(p,c),force),pl=r.payload,list=findList(pl);
+    const items=(list||[]).map(normMsg).filter(Boolean).sort((a,b)=>b.at-a.at).slice(0,eset.max);
+    mail[c.id]={state:'ok',items,raw:list||typeof pl!=='string'?'':pl.slice(0,3000),at:r.cache?r.cache.storedAt:Date.now()};
+  }catch(e){
+    const denied=e&&['needs_reauth','server_not_connected','not_in_manifest','blocked_by_policy','approval_required','consent_required'].includes(e.code);
+    mail[c.id]={state:'err',msg:errText(e,p),items:denied?[]:(mail[c.id]&&mail[c.id].items)||[]};
+  }
+  paintMail(c.id);
+}
+function ensureMail(list){if(!PROV[eset.prov]||!pStatus(eset.prov).ok)return;list.forEach(c=>{if(c&&c.email&&!mail[c.id])fetchMail(c)})}
+function paintMail(id){
+  const c=cur();if(c&&c.id===id&&$('#mailbox')&&!$('#mailbox').contains(document.activeElement))$('#mailbox').innerHTML=mailHtml(c);
+  if($('#leadmail'))$('#leadmail').innerHTML=leadHtml();
+}
+const when=t=>t?new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+function mailHtml(c){
+  const p=PROV[eset.prov],st=pStatus(eset.prov),m=mail[c.id];
+  const head=`<div class="mhead"><h2>Emails with ${esc(c.contact||c.name)}</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${p&&st.ok&&c.email?'<button class="btn sm" type="button" data-act="refreshmail">Refresh</button>':''}<button class="btn sm" type="button" data-act="impopen">Import email</button></div></div>`;
+  let live='';
+  if(!p)live=`<div class="state">No email account connected yet. <a href="#connections">Connect email in Settings</a>, or import emails by hand from any email system.</div>`;
+  else if(!c.email)live=`<div class="state">Add an email address for this client (Edit) to see their emails from ${esc(p.label)}.</div>`;
+  else if(!st.ok)live=`<div class="state err">${esc(st.t)} <a href="#connections">Email settings</a></div>`;
+  else if(!m||m.state==='loading'&&!(m.items||[]).length)live=`<div class="state">Searching ${esc(p.label)} for ${esc(queryFor(p,c))}…</div>`;
+  else if(m.state==='err')live=`<div class="state err">${esc(m.msg)}</div>`;
+  const items=(m&&m.items)||[];
+  const rows=[...items.map((x,i)=>({x,i,kind:'live'})).filter(r=>!c.emails.some(e=>e.at===r.x.at&&e.subject===r.x.subject)),...c.emails.map((x,i)=>({x:{from:x.from,subject:x.subject,at:x.at,snippet:x.body,src:x.src},i,kind:'saved'}))].sort((a,b)=>b.x.at-a.x.at);
+  const list=rows.length?`<ul class="mail">${rows.map(({x,i,kind})=>`<li><details><summary><span class="who">${esc((x.from||'Unknown sender').replace(/\s*<.*>$/,''))}</span><span class="sbj">${kind==='saved'?`<span class="badge">Saved</span>`:''}${esc(x.subject||'(no subject)')}${x.n>1?`<small>${x.n} messages</small>`:''}</span><time>${esc(when(x.at))}</time></summary><div class="body">${x.from?`<div class="sub" style="font-size:14px">From ${esc(x.from)}</div>`:''}${esc(x.snippet||'No preview available.')}<div class="acts">${kind==='live'?`${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">Open in ${esc(p.label)} ↗</a>`:''}<button class="btn sm" type="button" data-act="keepmail" data-i="${i}">Save to client</button>`:`<span class="sub" style="font-size:13px">${esc(x.src)} · visible to your team</span><button class="btn sm ghost" type="button" data-act="delmail" data-i="${i}">Remove</button>`}</div></div></details></li>`).join('')}</ul>`:'';
+  const foot=m&&m.state==='ok'?`<p class="note">${items.length?plural(items.length,'conversation'):'No emails found'} from ${esc(p.label)} for ${esc(queryFor(p,c))} · updated ${ago(m.at)}. Only you see these; Save to client shares one with your team.</p>`:'';
+  const raw=m&&m.raw?`<pre class="state" style="white-space:pre-wrap">${esc(m.raw)}</pre>`:'';
+  return head+(m&&m.state==='loading'&&items.length?'<div class="state">Refreshing…</div>':'')+live+list+raw+foot+(!rows.length&&!live&&!raw&&m&&m.state==='ok'?'<div class="state">No emails yet.</div>':'');
+}
+function leadHtml(){
+  const p=PROV[eset.prov],st=pStatus(eset.prov),ls=leads();
+  const head=`<div class="mhead"><h2>Lead inbox</h2>${p&&st.ok&&ls.length?'<button class="btn sm" type="button" data-act="refreshleads">Refresh</button>':''}</div>`;
+  if(!p)return head+`<p class="sub">See the latest email from every lead and proposal here. <a href="#connections">Connect your email</a>.</p>`;
+  if(!st.ok)return head+`<p class="sub">${esc(st.t)} <a href="#connections">Email settings</a></p>`;
+  if(!ls.length)return head+'<p class="sub">No leads or proposals with an email address.</p>';
+  return head+`<ul class="list lead-in">${ls.map(c=>{const m=mail[c.id],x=m&&m.items&&m.items[0];const saved=[...c.emails].sort((a,b)=>b.at-a.at)[0];const top=x||(saved&&{subject:saved.subject,at:saved.at,from:saved.from});
+    return `<li><span class="dot" style="--c:${SC[c.stage]}"></span><span style="flex:1"><a href="#c-${c.id}">${esc(c.name)}</a><small>${top?esc(top.subject||'(no subject)')+(top.from?' · '+esc(top.from.replace(/\s*<.*>$/,'')):''):m&&m.state==='loading'?'Checking…':m&&m.state==='err'?esc(m.msg):'No emails found'}</small></span><time class="sub" style="font-size:13px;white-space:nowrap">${top?esc(when(top.at)):''}</time></li>`}).join('')}</ul>`;
+}
+function vConn(){
+  const st=k=>pStatus(k);
+  return `<div class="head"><div><h1>Settings</h1><p class="sub">Connect the inbox your studio uses, so each client page shows the emails with that client.</p></div></div>
+  <div class="stack2">
+   <div class="panel"><h2>Email account</h2>
+    <p class="sub" style="font-size:15px">The CRM reads email through the connectors you have added in claude.ai, with your own login. Pick the one your studio uses.</p>
+    <div class="opts" role="radiogroup" aria-label="Email account">
+     ${Object.entries(PROV).map(([k,p])=>{const s=st(k);return `<label class="opt"><input type="radio" name="prov" value="${k}" ${eset.prov===k?'checked':''}><span><b>${p.label}</b><small>${p.note}</small><small class="${s.ok?'ok':''}">${esc(s.t)}</small></span></label>`}).join('')}
+     <label class="opt"><input type="radio" name="prov" value="" ${!eset.prov?'checked':''}><span><b>No connector</b><small>Import emails by hand from any email system</small></span></label>
+    </div>
+    <div class="row"><label><input type="checkbox" id="e-dom" ${eset.domain?'checked':''}>Include everyone at the client’s company domain</label>
+     <label>Show up to <select id="e-max" aria-label="Emails per client">${[10,15,25,50].map(n=>`<option ${eset.max===n?'selected':''}>${n}</option>`).join('')}</select> emails</label></div>
+    <div class="row"><button class="btn" type="button" data-act="testmail" ${PROV[eset.prov]?'':'disabled'}>Test connection</button><span id="testout" class="sub" role="status"></span></div>
+    <p class="note">Gmail-style searches use from: and to: the client’s address; shared addresses such as gmail.com are never widened to the whole domain. This choice is saved in this browser.</p>
+   </div>
+   <div>
+    <div class="panel"><h2>Any other email system</h2><p style="margin:0 0 10px">Yahoo, iCloud, Zoho, Fastmail, Proton or any IMAP inbox: open the email, save it as a .eml file (or copy its text), then use <b>Import email</b> on the client’s page.</p><p class="sub" style="font-size:15px;margin:0">If your provider has its own claude.ai connector, ask Claude to add it to this list.</p></div>
+    <div class="panel" style="margin-top:16px"><h2>Who sees what</h2><p style="margin:0">Emails from a connector are fetched with each person’s own login and shown only to them. An email you save or import to a client is stored with that client and visible to everyone who can open this CRM.</p></div>
+   </div>
+  </div>`;
+}
+async function testMail(){
+  const p=PROV[eset.prov],o=$('#testout');if(!p||!o)return;
+  const s=pStatus(eset.prov);if(!s.ok){o.textContent=s.t;return}
+  const c=clients.find(x=>x.email);o.textContent='Testing…';
+  try{const r=await search(p,c?queryFor(p,c):'in:inbox',true);const l=findList(r.payload);o.textContent=`Connected. ${c?`Found ${plural((l||[]).length,'conversation')} for ${c.name}.`:'Search works.'}`}
+  catch(e){o.textContent=errText(e,p)}
+}
+function saveEmail(c,m){
+  const emails=[{from:m.from,subject:m.subject,at:m.at||Date.now(),body:String(m.body||'').slice(0,1500),src:m.src||'Imported'},...c.emails].sort((a,b)=>b.at-a.at).slice(0,30);
+  persist(Object.assign({},c,{emails,log:[{at:Date.now(),t:'Email saved: '+(m.subject||'(no subject)')},...c.log]}),'Email saved to client');
+}
+/* .eml import */
+const u8=s=>{try{return new TextDecoder().decode(Uint8Array.from(s,ch=>ch.charCodeAt(0)))}catch(e){return s}};
+const qp=s=>s.replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(_,x)=>String.fromCharCode(parseInt(x,16)));
+const decW=s=>s.replace(/=\?[^?]+\?([BQ])\?([^?]*)\?=/gi,(_,e,t)=>{try{return u8(e.toUpperCase()==='B'?atob(t):qp(t.replace(/_/g,' ')))}catch(x){return t}});
+const decB=(b,h)=>/quoted-printable/i.test(h)?u8(qp(b)):/base64/i.test(h)?(()=>{try{return u8(atob(b.replace(/\s/g,'')))}catch(e){return ''}})():b;
+function parseEml(t){
+  t=t.replace(/\r\n/g,'\n');const i=t.indexOf('\n\n');const head=(i<0?t:t.slice(0,i)).replace(/\n[ \t]+/g,' ');let body=i<0?'':t.slice(i+2);
+  const h=k=>{const m=new RegExp('^'+k+':[ \\t]*(.*)$','im').exec(head);return m?decW(m[1].trim()):''};
+  const bm=/boundary="?([^";\n]+)"?/i.exec(h('Content-Type'));
+  if(bm){let best='';for(const part of body.split('--'+bm[1])){const pt=part.replace(/^\n+/,''),j=pt.indexOf('\n\n');if(j<0)continue;const ph=pt.slice(0,j).replace(/\n[ \t]+/g,' '),pb=pt.slice(j+2);
+    if(/multipart\//i.test(ph)){const r=parseEml(pt);if(r.body){best=r.body;break}}
+    else if(/text\/plain/i.test(ph)){best=decB(pb,ph);break}
+    else if(!best&&/text\/html/i.test(ph))best=decB(pb,ph).replace(/<(style|script)[\s\S]*?<\/\1>/gi,'').replace(/<br\s*\/?>|<\/p>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}
+    body=best}
+  else body=decB(body,h('Content-Transfer-Encoding'));
+  return {from:h('From'),subject:h('Subject'),at:Date.parse(h('Date'))||0,body:body.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()};
+}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let impAt=0;
+function openImport(){$('#impf').reset();impAt=0;$('#i-date').value=ymd(new Date());$('#impd').showModal()}
+$('#i-file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const t=await f.text();const r=/^[\w-]+:/.test(t)&&/\n\r?\n/.test(t)?parseEml(t):{from:'',subject:f.name.replace(/\.\w+$/,''),at:0,body:t};
+    $('#i-from').value=r.from;$('#i-subj').value=r.subject;$('#i-body').value=r.body.slice(0,20000);if(r.at){impAt=r.at;$('#i-date').value=ymd(new Date(r.at))}}
+  catch(err){toast('That file could not be read')}
+});
+$('#i-date').addEventListener('change',()=>{impAt=0});
+$('#impf').addEventListener('submit',e=>{
+  e.preventDefault();const c=cur();if(!c)return;
+  const subject=$('#i-subj').value.trim(),body=$('#i-body').value.trim();
+  if(!subject&&!body){$('#i-body').focus();return}
+  const d=pD($('#i-date').value);
+  saveEmail(c,{from:$('#i-from').value.trim(),subject,body,at:impAt||(d?d.getTime()+12*36e5:Date.now()),src:'Imported'});
+  $('#impd').close();
+});
+
+route();boot();bootMail();
 }
 </script>
 </body>
