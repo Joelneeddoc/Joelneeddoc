@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Client CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a studio's daily tool, dense and calm
+   IDEA the agency's project wall: one column per stage, a browser window per client
+   PICTURE the pipeline board of client cards, each with a live mini mock of their site
+   COLOUR stone ground, black ink, brick for what needs attention, white panels; stage colours on dots only
+   TYPE Schibsted Grotesk throughout, weights for contrast
+   LAYOUT laptop: title + figures across, board full width, three panels below; phone: stacked, board scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#121212,#ece8e2);--soft:light-dark(#5d5852,#a59e95);--panel:light-dark(#ffffff,#221f1c);--line:light-dark(#d3cec7,#36312c);--brick:light-dark(#c8371e,#ff6b4f);--hi:light-dark(#f3f1ee,#2b2724)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px max(4vw,16px);background:var(--ink);color:var(--bg)}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.02em;margin-right:8px;text-decoration:none}
+.logo b{color:var(--brick)}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{padding:8px 12px;border-radius:6px;text-decoration:none;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+.nav a[aria-current]{background:color-mix(in srgb,var(--bg) 16%,transparent)}
+.sync{margin-left:auto;font-size:13px;opacity:.75}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--brick);border-color:var(--brick);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.ghost{background:transparent}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+main{padding:clamp(20px,3vw,40px) max(4vw,16px) 64px;max-width:1440px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance;font-weight:800}
+h2{font-size:19px;margin:0 0 12px;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:0}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:26px}
+.kpi{background:var(--panel);padding:14px 18px}
+.kpi span{font-size:14px;color:var(--soft)}
+.kpi strong{display:block;font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.kpi small{font-size:13px;color:var(--soft)}
+.kpi.warn strong{color:var(--brick)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(232px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.col{background:var(--hi);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:260px;scroll-snap-align:start;transition:background .15s}
+.col.over{background:color-mix(in srgb,var(--brick) 12%,var(--hi))}
+.colh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:2px 4px 10px}
+.colh em{font-style:normal;color:var(--soft);font-weight:500;margin-left:auto;font-size:13px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c)}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:10px;text-decoration:none;cursor:pointer;overflow:hidden}
+.card:hover{border-color:var(--ink)}
+.card[draggable=true]{cursor:grab}
+.card .shot{aspect-ratio:16/7;overflow:hidden;border-bottom:1px solid var(--line);background:var(--hi)}
+.shot svg,.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.card .in{padding:9px 11px 11px}
+.card b{display:block;font-size:15px;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--soft);margin-top:4px}
+.meta .late{color:var(--brick);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tag{font-size:13px;line-height:1;padding:5px 8px;border-radius:99px;background:var(--hi);border:1px solid var(--line);white-space:nowrap}
+button.tag{cursor:pointer;min-height:32px}
+button.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag i{font-style:normal;color:var(--soft);margin-left:4px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px;margin:7px 0}
+.bar .tr{height:14px;background:var(--hi);border-radius:3px;overflow:hidden}
+.bar .tr div{height:100%;background:var(--c)}
+.bar span:last-child{white-space:nowrap;text-align:right;min-width:5em}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .when{flex:none;width:4.6em;font-weight:700}
+.list .when.late{color:var(--brick)}
+.list a{text-decoration:none;font-weight:600}
+.list small{display:block;color:var(--soft);font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+input[type=search],input[type=text],input[type=email],input[type=url],input[type=number],input[type=date],input[type=tel],select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+textarea{min-height:90px;width:100%;resize:vertical}
+#q{flex:1 1 220px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.cards .card{margin:0}
+.cards .card .shot{aspect-ratio:16/9}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 9px 3px 7px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.empty{padding:40px 20px;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:10px}
+.back{display:inline-block;margin-bottom:10px;color:var(--soft);text-decoration:none;font-weight:600;padding:6px 0}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.browser{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);box-shadow:0 1px 0 var(--line)}
+.bbar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:var(--hi);border-bottom:1px solid var(--line)}
+.bbar i{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.bbar span{flex:1;margin-left:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.browser .shot{aspect-ratio:16/10}
+.bact{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px;margin:0}
+dt{color:var(--soft);font-size:14px;padding-top:1px}
+dd{margin:0;overflow-wrap:anywhere}
+.stage-sel{font-weight:600}
+.prog{height:8px;background:var(--hi);border-radius:99px;overflow:hidden;margin:2px 0 12px}
+.prog div{height:100%;background:var(--ink)}
+.task{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.task input{width:20px;height:20px;accent-color:var(--brick);flex:none}
+.task span{flex:1}
+.task.done span{text-decoration:line-through;color:var(--soft)}
+.x{border:0;background:none;cursor:pointer;color:var(--soft);min-width:36px;min-height:36px;border-radius:6px;font-size:18px}
+.x:hover{background:var(--hi);color:var(--brick)}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.addrow input{flex:1}
+.log li{display:block}
+.log time{font-size:13px;color:var(--soft);display:block}
+.tagedit{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tagedit .tag{display:inline-flex;align-items:center;gap:2px;padding-right:2px}
+.tagedit .tag button{border:0;background:none;cursor:pointer;color:var(--soft);min-width:26px;min-height:26px;border-radius:99px}
+.tagedit input{min-height:34px;font-size:16px;padding:4px 10px;width:9em}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgb(0 0 0 / .45)}
+dialog form{padding:22px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.fgrid label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.fgrid .full{grid-column:1/-1}
+.fgrid input,.fgrid select{width:100%}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:4px}
+.fend{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+.toast[hidden]{display:none}
+.toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;min-height:36px;padding:0 10px;cursor:pointer;font-weight:600}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+@media(max-width:980px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3>:last-child{grid-column:1/-1}}
+@media(max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:minmax(0,1fr)}.sync{width:100%;margin-left:0;order:9}.board{grid-auto-columns:78%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#dashboard">Studio<b>.</b>crm</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#dashboard" id="n-dash">Dashboard</a>
+    <a href="#clients" id="n-clients">Clients</a>
+  </nav>
+  <button class="btn pri sm" type="button" data-act="new">+ New client</button>
+  <span class="sync" id="sync">Connecting…</span>
+</header>
+<main id="view"><p class="sub">Loading clients…</p></main>
+
+<dialog id="dlg">
+  <form id="cf" method="dialog">
+    <h2 id="dlg-t">New client</h2>
+    <div class="fgrid">
+      <label>Client or business name<input id="f-name" type="text" required maxlength="80"></label>
+      <label>Main contact<input id="f-contact" type="text" maxlength="80"></label>
+      <label>Email<input id="f-email" type="email" maxlength="120"></label>
+      <label>Phone<input id="f-phone" type="tel" maxlength="40"></label>
+      <label class="full">Website or staging URL<input id="f-site" type="url" placeholder="https://" maxlength="200"></label>
+      <label>Stage<select id="f-stage"></select></label>
+      <label>Project value ($)<input id="f-value" type="number" min="0" step="100"></label>
+      <label>Start date<input id="f-start" type="date"></label>
+      <label>Launch deadline<input id="f-due" type="date"></label>
+      <label>Platform<input id="f-plat" type="text" list="plats" maxlength="40"></label>
+      <label>Pages<input id="f-pages" type="number" min="0" step="1"></label>
+      <label>Brand colour<input id="f-color" type="color" value="#2e6f8e"></label>
+      <label>Tags (comma separated)<input id="f-tags" type="text" list="taglist" maxlength="200"></label>
+      <label class="full">Project brief<textarea id="f-brief" maxlength="2000"></textarea></label>
+    </div>
+    <div class="fend">
+      <button class="btn ghost" type="button" data-act="close">Cancel</button>
+      <button class="btn pri" type="submit" id="f-save">Save client</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="plats"><option>Webflow</option><option>Shopify</option><option>WordPress</option><option>Squarespace</option><option>Framer</option><option>Custom (Next.js)</option></datalist>
+<datalist id="taglist"></datalist>
+<input type="file" id="shotfile" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="toast-b" hidden>Undo</button></div>
+
+<script>
+{
+const STAGES=['Lead','Proposal','Design','Development','Review','Live','Maintenance'];
+const SC={Lead:'#8a8580',Proposal:'#b8892a',Design:'#2e6f8e',Development:'#4b5bc4',Review:'#9a4fa8',Live:'#2f8a4f',Maintenance:'#6b746f'};
+const ACTIVE=['Design','Development','Review'];
+const PIPE=['Lead','Proposal'];
+const LS='studio-crm-v1';
+const SAMPLE=[
+ {id:'hollow-pine',name:'Hollow Pine Coffee',contact:'Maya Ortiz',email:'maya@hollowpine.example',phone:'(206) 555-0142',site:'https://hollowpine.example',stage:'Development',value:14500,start:'2026-10-06',due:'2026-12-18',platform:'Shopify',pages:12,color:'#7a4a2b',tags:['E-commerce','Shopify','Priority'],brief:'Online shop for beans and subscriptions, with a café locator and a wholesale enquiry form.',tasks:[{t:'Product page template',d:true},{t:'Subscription app set-up',d:true},{t:'Café locator map',d:false},{t:'Migrate 140 products',d:false},{t:'Checkout testing',d:false}],log:[{at:Date.parse('2026-12-02T15:20'),t:'Client approved the subscription flow.'},{at:Date.parse('2026-11-18T10:05'),t:'Moved to Development'}]},
+ {id:'northgate-dental',name:'Northgate Dental',contact:'Dr. Priya Raman',email:'office@northgatedental.example',phone:'(206) 555-0187',site:'https://northgatedental.example',stage:'Review',value:8200,start:'2026-09-15',due:'2026-12-09',platform:'Webflow',pages:9,color:'#1f7a8c',tags:['Webflow','SEO'],brief:'Rebuild of a practice site with online booking and service pages written for local search.',tasks:[{t:'Booking widget',d:true},{t:'Service pages copy',d:true},{t:'Client review round 1',d:true},{t:'Fix review notes',d:false}],log:[{at:Date.parse('2026-12-01T09:40'),t:'Sent staging link for final review.'}]},
+ {id:'fieldwork-architects',name:'Fieldwork Architects',contact:'Tom Nakamura',email:'tom@fieldwork.example',phone:'(503) 555-0110',site:'https://fieldwork.example',stage:'Design',value:22000,start:'2026-11-10',due:'2027-02-20',platform:'Custom (Next.js)',pages:18,color:'#2b2b2b',tags:['Rebrand','Priority'],brief:'Portfolio site with large project galleries, a studio journal and a careers page.',tasks:[{t:'Moodboard',d:true},{t:'Homepage concepts',d:false},{t:'Project page layout',d:false}],log:[{at:Date.parse('2026-11-28T14:00'),t:'Presented two homepage directions; they prefer B.'}]},
+ {id:'bloom-and-stem',name:'Bloom & Stem Florist',contact:'Jess Holloway',email:'hello@bloomstem.example',phone:'(206) 555-0123',site:'https://bloomstem.example',stage:'Proposal',value:6800,start:'',due:'2027-02-14',platform:'Squarespace',pages:7,color:'#c2557a',tags:['E-commerce'],brief:'Same-day delivery ordering in time for Valentine’s Day.',tasks:[{t:'Send proposal',d:true},{t:'Follow-up call',d:false}],log:[{at:Date.parse('2026-11-30T11:15'),t:'Proposal sent.'}]},
+ {id:'cascade-climbing',name:'Cascade Climbing Gym',contact:'Andre Wells',email:'andre@cascadeclimb.example',phone:'(425) 555-0199',site:'',stage:'Lead',value:9500,start:'',due:'',platform:'Webflow',pages:10,color:'#e0702b',tags:['Webflow'],brief:'Membership sign-up, class schedule and day-pass booking.',tasks:[{t:'Discovery call',d:false}],log:[{at:Date.parse('2026-12-03T16:30'),t:'Enquiry through the website form.'}]},
+ {id:'harbor-legal',name:'Harbor Legal Group',contact:'Sandra Kim',email:'skim@harborlegal.example',phone:'(206) 555-0164',site:'https://harborlegal.example',stage:'Live',value:11000,start:'2026-06-01',due:'2026-09-12',platform:'WordPress',pages:15,color:'#1d3557',tags:['WordPress','Retainer','SEO'],brief:'Firm site with attorney profiles and practice areas. Launched in September.',tasks:[{t:'Launch',d:true},{t:'30-day check-in',d:true}],log:[{at:Date.parse('2026-09-12T09:00'),t:'Site launched.'}]},
+ {id:'olive-and-oak',name:'Olive & Oak Bistro',contact:'Marco Bellini',email:'marco@oliveoak.example',phone:'(206) 555-0131',site:'https://oliveoak.example',stage:'Maintenance',value:450,start:'2025-03-01',due:'',platform:'Squarespace',pages:6,color:'#5a6b2f',tags:['Retainer'],brief:'Monthly care plan: menu updates, seasonal specials and hosting.',tasks:[{t:'Winter menu update',d:false}],log:[{at:Date.parse('2026-11-20T13:00'),t:'Updated holiday hours.'}]},
+ {id:'luma-yoga',name:'Luma Yoga Studio',contact:'Ana Ruiz',email:'ana@lumayoga.example',phone:'(206) 555-0176',site:'https://lumayoga.example',stage:'Design',value:7400,start:'2026-11-24',due:'2027-01-23',platform:'Framer',pages:8,color:'#8a6fb0',tags:['Rebrand'],brief:'New brand and site with class booking embedded from their scheduling tool.',tasks:[{t:'Logo refinements',d:true},{t:'Style tiles',d:false}],log:[{at:Date.parse('2026-11-24T10:00'),t:'Kick-off meeting.'}]}
+];
+
+let db=null,clients=[],mode='loading',readOnly=false,timer=0;
+let filt={q:'',stage:'',tag:'',sort:'due'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(+n||0).toLocaleString('en-US');
+const kmoney=n=>n>=10000?'$'+(n/1000).toFixed(n>=100000?0:1).replace(/\.0$/,'')+'k':money(n);
+const pD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const daysTo=s=>{const d=pD(s);return d?Math.round((d-today())/864e5):null};
+const fD=s=>{const d=pD(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
+const fDy=s=>{const d=pD(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—'};
+const color=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#2e6f8e';
+const okShot=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const okUrl=s=>/^https:\/\/[^\s"'<>]+$/i.test(s||'');
+const isOpen=c=>!['Live','Maintenance'].includes(c.stage);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function norm(o,id){
+  const c=Object.assign({},o);
+  c.id=String(id||c.id||newId()).replace(/[^a-z0-9-]/gi,'');
+  c.name=String(c.name||'Untitled client');
+  if(!STAGES.includes(c.stage))c.stage='Lead';
+  c.tags=Array.isArray(c.tags)?c.tags.map(String).filter(Boolean):[];
+  c.tasks=Array.isArray(c.tasks)?c.tasks.filter(t=>t&&t.t).map(t=>({t:String(t.t),d:!!t.d})):[];
+  c.log=Array.isArray(c.log)?c.log.filter(l=>l&&l.t).map(l=>({at:+l.at||0,t:String(l.t)})):[];
+  c.value=+c.value||0;c.pages=+c.pages||0;c.sample=!!c.sample;
+  return c;
+}
+const byId=id=>clients.find(c=>c.id===id);
+const allTags=()=>{const m=new Map();clients.forEach(c=>c.tags.forEach(t=>m.set(t,(m.get(t)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
+
+function mock(c){
+  const k=color(c.color),n=esc(c.name.length>24?c.name.slice(0,23)+'…':c.name);
+  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect width="320" height="200" fill="#fbfaf8"/><rect width="320" height="24" fill="#fff"/><circle cx="14" cy="12" r="5" fill="${k}"/><text x="24" y="16" font-size="9" font-weight="700" fill="#222" font-family="sans-serif">${n}</text><g fill="#c9c4bd"><rect x="214" y="10" width="20" height="4" rx="2"/><rect x="240" y="10" width="20" height="4" rx="2"/><rect x="266" y="10" width="20" height="4" rx="2"/></g><rect x="292" y="7" width="20" height="10" rx="3" fill="${k}"/><rect y="24" width="320" height="96" fill="${k}"/><rect y="24" width="320" height="96" fill="url(#g${esc(c.id)})"/><defs><linearGradient id="g${esc(c.id)}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs><rect x="18" y="48" width="150" height="12" rx="3" fill="#fff"/><rect x="18" y="66" width="110" height="12" rx="3" fill="#fff" opacity=".85"/><rect x="18" y="88" width="56" height="16" rx="8" fill="#fff"/><circle cx="252" cy="72" r="34" fill="#fff" opacity=".18"/><circle cx="270" cy="88" r="20" fill="#fff" opacity=".22"/>${[0,1,2].map(i=>`<rect x="${18+i*98}" y="134" width="88" height="54" rx="4" fill="#fff" stroke="#e4e0da"/><rect x="${18+i*98}" y="134" width="88" height="28" rx="4" fill="${k}" opacity=".22"/><rect x="${26+i*98}" y="170" width="56" height="5" rx="2" fill="#bdb7af"/>`).join('')}</svg>`;
+}
+const shot=c=>okShot(c.shot)?`<img src="${c.shot}" alt="Screenshot of ${esc(c.name)} website">`:mock(c);
+function dueTag(c){
+  const d=daysTo(c.due);if(d===null||!isOpen(c))return '';
+  const late=d<0;return `<span class="${late||d<=7?'late':''}">${late?Math.abs(d)+'d overdue':d===0?'Due today':'Due '+fD(c.due)}</span>`;
+}
+const tagHtml=c=>c.tags.length?`<div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:'';
+
+/* ---------- views ---------- */
+function vDash(){
+  const act=clients.filter(c=>ACTIVE.includes(c.stage));
+  const pipe=clients.filter(c=>PIPE.includes(c.stage));
+  const soon=clients.filter(c=>isOpen(c)&&daysTo(c.due)!==null&&daysTo(c.due)<=14);
+  const late=soon.filter(c=>daysTo(c.due)<0);
+  const live=clients.filter(c=>c.stage==='Live'||c.stage==='Maintenance');
+  const sum=a=>a.reduce((s,c)=>s+c.value,0);
+  const title=clients.length?`${plural(act.length,'site')} in production, ${soon.length} due in the next two weeks`:'No clients yet';
+  const byStage=STAGES.map(s=>({s,v:sum(clients.filter(c=>c.stage===s)),n:clients.filter(c=>c.stage===s).length}));
+  const maxV=Math.max(1,...byStage.map(b=>b.v));
+  const upcoming=clients.filter(c=>isOpen(c)&&pD(c.due)).sort((a,b)=>pD(a.due)-pD(b.due)).slice(0,7);
+  const tags=allTags();
+  return `<div class="head"><div><h1>${esc(title)}</h1><p class="sub">${plural(clients.length,'client')} · drag a card to move it to another stage</p></div><button class="btn" type="button" data-act="new">+ New client</button></div>
+  <div class="kpis">
+   <div class="kpi"><span>In production</span><strong>${money(sum(act))}</strong><small>${plural(act.length,'project')} in design, build or review</small></div>
+   <div class="kpi"><span>Open pipeline</span><strong>${money(sum(pipe))}</strong><small>${plural(pipe.length,'lead')} and proposals</small></div>
+   <div class="kpi ${late.length?'warn':''}"><span>Due in 14 days</span><strong>${soon.length}</strong><small>${late.length?plural(late.length,'project')+' overdue':'none overdue'}</small></div>
+   <div class="kpi"><span>Live sites</span><strong>${live.length}</strong><small>${clients.filter(c=>c.stage==='Maintenance').length} on care plans</small></div>
+  </div>
+  <div class="board" role="list" aria-label="Pipeline by stage">${STAGES.map(s=>{const cs=clients.filter(c=>c.stage===s);return `<section class="col" data-stage="${s}" role="listitem" aria-label="${s}"><div class="colh" style="--c:${SC[s]}"><span class="dot"></span>${s}<em>${cs.length} · ${kmoney(sum(cs))}</em></div>${cs.map(c=>`<a class="card" href="#c-${c.id}" draggable="true" data-id="${c.id}"><div class="shot">${shot(c)}</div><div class="in"><b>${esc(c.name)}</b><div class="meta"><span>${money(c.value)}</span>${dueTag(c)}</div>${tagHtml(c)}</div></a>`).join('')}</section>`}).join('')}</div>
+  <div class="grid3">
+   <div class="panel"><h2>Value by stage</h2>${byStage.map(b=>`<div class="bar" style="--c:${SC[b.s]}"><span>${b.s}</span><div class="tr"><div style="width:${b.v/maxV*100}%"></div></div><span>${money(b.v)}</span></div>`).join('')}</div>
+   <div class="panel"><h2>Upcoming deadlines</h2>${upcoming.length?`<ul class="list">${upcoming.map(c=>{const d=daysTo(c.due);return `<li><span class="when ${d<0?'late':''}">${fD(c.due)}</span><span><a href="#c-${c.id}">${esc(c.name)}</a><small>${c.stage} · ${d<0?Math.abs(d)+' days overdue':d===0?'today':'in '+plural(d,'day')}</small></span></li>`}).join('')}</ul>`:'<p class="sub">No open deadlines.</p>'}</div>
+   <div class="panel"><h2>Tags</h2>${tags.length?`<div class="tags">${tags.map(([t,n])=>`<button class="tag" type="button" data-act="tagfilter" data-tag="${esc(t)}">${esc(t)}<i>${n}</i></button>`).join('')}</div><p class="note">Pick a tag to see those clients.</p>`:'<p class="sub">Add tags to clients to group them.</p>'}</div>
+  </div>${clients.some(c=>c.sample)?'<p class="note">Clients marked as sample were added to show the layout. <button class="btn sm ghost" type="button" data-act="clearsample">Remove sample clients</button></p>':''}${mode==='local'?'<p class="note">Saved in this browser only, because the shared database could not be reached.</p>':''}`;
+}
+function vClients(){
+  const tags=allTags();
+  return `<div class="head"><div><h1>Clients</h1><p class="sub" id="ccount"></p></div><button class="btn" type="button" data-act="new">+ New client</button></div>
+  <div class="tools"><input type="search" id="q" placeholder="Search name, contact, email, platform" value="${esc(filt.q)}" aria-label="Search clients">
+  <select id="fs" aria-label="Stage"><option value="">All stages</option>${STAGES.map(s=>`<option ${filt.stage===s?'selected':''}>${s}</option>`).join('')}</select>
+  <select id="so" aria-label="Sort"><option value="due">Sort: deadline</option><option value="value">Sort: value</option><option value="name">Sort: name</option><option value="recent">Sort: recent activity</option></select></div>
+  ${tags.length?`<div class="tags" style="margin:-4px 0 18px">${tags.map(([t,n])=>`<button class="tag" type="button" data-act="tagpick" data-tag="${esc(t)}" aria-pressed="${filt.tag===t}">${esc(t)}<i>${n}</i></button>`).join('')}</div>`:''}
+  <div id="clist"></div>`;
+}
+function listClients(){
+  const q=filt.q.trim().toLowerCase();
+  let r=clients.filter(c=>(!filt.stage||c.stage===filt.stage)&&(!filt.tag||c.tags.includes(filt.tag))&&(!q||[c.name,c.contact,c.email,c.platform,c.site,c.tags.join(' ')].join(' ').toLowerCase().includes(q)));
+  const last=c=>c.log.reduce((m,l)=>Math.max(m,l.at),0);
+  r.sort(filt.sort==='value'?(a,b)=>b.value-a.value:filt.sort==='name'?(a,b)=>a.name.localeCompare(b.name):filt.sort==='recent'?(a,b)=>last(b)-last(a):(a,b)=>(pD(a.due)||9e15)-(pD(b.due)||9e15));
+  $('#ccount').textContent=`${r.length} of ${plural(clients.length,'client')}`+(filt.tag?` tagged ${filt.tag}`:'');
+  $('#clist').innerHTML=r.length?`<div class="cards">${r.map(c=>`<a class="card" href="#c-${c.id}"><div class="shot">${shot(c)}</div><div class="in"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><b>${esc(c.name)}</b><span class="pill"><span class="dot" style="--c:${SC[c.stage]}"></span>${c.stage}</span></div><div class="meta"><span>${esc(c.contact||'No contact')}</span><span>${money(c.value)}</span>${dueTag(c)}</div>${tagHtml(c)}</div></a>`).join('')}</div>`:`<div class="empty">${clients.length?'No clients match these filters.':'No clients yet. Add your first one with “New client”.'}</div>`;
+}
+function vClient(c){
+  if(!c)return `<a class="back" href="#clients">← All clients</a><div class="empty">This client could not be found. It may have been deleted.</div>`;
+  const done=c.tasks.filter(t=>t.d).length,pct=c.tasks.length?Math.round(done/c.tasks.length*100):0;
+  const d=daysTo(c.due);
+  const site=okUrl(c.site)?c.site:'';
+  return `<a class="back" href="#clients">← All clients</a>
+  <div class="head"><div><h1>${esc(c.name)}</h1><p class="sub">${esc(c.contact||'No contact yet')}${c.platform?' · '+esc(c.platform):''}${c.pages?' · '+plural(c.pages,'page'):''}</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="stage-sel" id="cstage" aria-label="Stage">${STAGES.map(s=>`<option ${s===c.stage?'selected':''}>${s}</option>`).join('')}</select><button class="btn" type="button" data-act="edit">Edit</button><button class="btn ghost" type="button" data-act="del">Delete</button></div></div>
+  <div class="cgrid">
+   <div>
+    <div class="browser"><div class="bbar"><i></i><i></i><i></i><span>${esc(c.site||'No website set')}</span></div><div class="shot">${shot(c)}</div>
+     <div class="bact">${site?`<a class="btn sm" href="${esc(site)}" target="_blank" rel="noopener">Open site ↗</a>`:''}<button class="btn sm" type="button" data-act="shot">${okShot(c.shot)?'Replace screenshot':'Upload screenshot'}</button>${okShot(c.shot)?'<button class="btn sm ghost" type="button" data-act="unshot">Use mock-up</button>':''}</div></div>
+    <p class="note">${okShot(c.shot)?'Screenshot uploaded by your team.':'Mock-up drawn in the client’s brand colour. Upload a screenshot of the build for a real preview.'}</p>
+   </div>
+   <div class="panel">
+    <h2>Project</h2>
+    <dl>
+     <dt>Stage</dt><dd><span class="pill"><span class="dot" style="--c:${SC[c.stage]}"></span>${c.stage}</span></dd>
+     <dt>Value</dt><dd>${money(c.value)}</dd>
+     <dt>Started</dt><dd>${fDy(c.start)}</dd>
+     <dt>Launch</dt><dd>${fDy(c.due)}${d!==null&&isOpen(c)?` <span style="color:${d<0?'var(--brick)':'var(--soft)'}">· ${d<0?Math.abs(d)+' days overdue':d===0?'today':'in '+plural(d,'day')}</span>`:''}</dd>
+     <dt>Email</dt><dd>${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'—'}</dd>
+     <dt>Phone</dt><dd>${esc(c.phone||'—')}</dd>
+     <dt>Website</dt><dd>${site?`<a href="${esc(site)}" target="_blank" rel="noopener">${esc(site.replace(/^https:\/\//,''))}</a>`:esc(c.site||'—')}</dd>
+     <dt>Tags</dt><dd><div class="tagedit">${c.tags.map((t,i)=>`<span class="tag">${esc(t)}<button type="button" data-act="untag" data-i="${i}" aria-label="Remove tag ${esc(t)}">×</button></span>`).join('')}<input id="addtag" list="taglist" placeholder="Add tag" aria-label="Add tag" maxlength="30"></div></dd>
+    </dl>
+    ${c.brief?`<h2 style="margin-top:18px">Brief</h2><p style="margin:0;white-space:pre-wrap">${esc(c.brief)}</p>`:''}
+   </div>
+  </div>
+  <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+   <div class="panel"><h2>Tasks · ${done}/${c.tasks.length}</h2><div class="prog"><div style="width:${pct}%"></div></div>
+    ${c.tasks.map((t,i)=>`<div class="task ${t.d?'done':''}"><input type="checkbox" id="t${i}" data-act="tick" data-i="${i}" ${t.d?'checked':''}><span><label for="t${i}">${esc(t.t)}</label></span><button class="x" type="button" data-act="untask" data-i="${i}" aria-label="Delete task">×</button></div>`).join('')}
+    <form class="addrow" id="taskf"><input id="newtask" type="text" placeholder="Add a task" aria-label="New task" maxlength="140"><button class="btn sm" type="submit">Add</button></form></div>
+   <div class="panel"><h2>Notes & activity</h2>
+    <form id="notef"><textarea id="newnote" placeholder="Call notes, feedback, decisions…" aria-label="New note" maxlength="2000"></textarea><div class="fend" style="margin-top:8px"><button class="btn sm" type="submit">Add note</button></div></form>
+    ${c.log.length?`<ul class="list log">${[...c.log].sort((a,b)=>b.at-a.at).map(l=>`<li><time>${new Date(l.at).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</time>${esc(l.t)}</li>`).join('')}</ul>`:'<p class="sub">No notes yet.</p>'}
+   </div>
+  </div>`;
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const h=location.hash.slice(1)||'dashboard',v=$('#view');
+  $('#n-dash').toggleAttribute('aria-current',h==='dashboard');
+  $('#n-clients').toggleAttribute('aria-current',h==='clients');
+  $('#taglist').innerHTML=allTags().map(([t])=>`<option value="${esc(t)}"></option>`).join('');
+  if(mode==='loading'){v.innerHTML='<p class="sub">Loading clients…</p>';return}
+  if(h.startsWith('c-')){v.innerHTML=vClient(byId(h.slice(2)));const s=$('#cstage');if(s)s.onchange=()=>setStage(cur(),s.value);return}
+  if(h==='clients'){v.innerHTML=vClients();$('#so').value=filt.sort;listClients();return}
+  v.innerHTML=vDash();
+}
+function render(){
+  const a=document.activeElement,id=a&&a.id,val=a&&a.value;
+  if(id==='newnote'||id==='newtask'||id==='q'||id==='addtag'){ // don't wipe typing
+    if(id==='q')listClients();
+    return;
+  }
+  route();
+}
+const cur=()=>{const h=location.hash.slice(1);return h.startsWith('c-')?byId(h.slice(2)):null};
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+/* ---------- storage ---------- */
+const queue={};
+function setSync(t){$('#sync').textContent=t}
+function persist(c,msg){
+  c=norm(c);const i=clients.findIndex(x=>x.id===c.id);
+  if(i<0)clients.push(c);else clients[i]=c;
+  render();
+  if(mode==='local'){try{localStorage.setItem(LS,JSON.stringify(clients))}catch(e){toast('Could not save in this browser')}if(msg)toast(msg);return}
+  if(readOnly){toast('You have view-only access, so changes are not saved');return}
+  setSync('Saving…');
+  const body=JSON.parse(JSON.stringify(c));delete body.id;
+  queue[c.id]=(queue[c.id]||Promise.resolve()).then(()=>db.collection('clients').doc(c.id).set(body)).then(()=>{setSync('Saved for your team');if(msg)toast(msg)},e=>{
+    if(e&&e.code==='invalid_argument'){readOnly=true;toast('You have view-only access, so changes are not saved')}
+    else if(e&&e.code==='quota_exceeded')toast('Storage is full. Remove old screenshots or clients.');
+    else toast('Could not save. Check your connection.');
+    setSync('Not saved');
+  });
+}
+function remove(c){
+  clients=clients.filter(x=>x.id!==c.id);
+  if(mode==='local'){try{localStorage.setItem(LS,JSON.stringify(clients))}catch(e){}}
+  else if(!readOnly)queue[c.id]=(queue[c.id]||Promise.resolve()).then(()=>db.collection('clients').doc(c.id).delete()).catch(()=>toast('Could not delete'));
+  location.hash='clients';route();
+  toast(`Deleted ${c.name}`,()=>{persist(c);location.hash='c-'+c.id});
+}
+function setStage(c,s){if(!c||c.stage===s)return;const n=Object.assign({},c,{stage:s,log:[{at:Date.now(),t:'Moved to '+s},...c.log]});persist(n,`${c.name} moved to ${s}`)}
+function startLocal(){
+  mode='local';setSync('Saved in this browser');
+  let d=null;try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+  clients=(Array.isArray(d)?d:SAMPLE.map(c=>Object.assign({sample:true},c))).map(c=>norm(c));route();
+}
+async function boot(){
+  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  if(!db){startLocal();return}
+  timer=setTimeout(()=>{setSync('Can’t reach saved data yet');if(mode==='loading'){mode='db';route()}},10000);
+  db.collection('clients').onSnapshot(snap=>{
+    clients=snap.docs.filter(x=>x.exists).map(x=>norm(x.data(),x.id));
+    if(mode==='loading'||!snap.metadata.fromCache){clearTimeout(timer)}
+    if(!snap.metadata.fromCache)setSync('Saved for your team');
+    mode='db';render();
+  },e=>{clearTimeout(timer);setSync(e&&e.code==='revoked'?'Read only':'Can’t reach saved data');if(mode==='loading'){mode='db';route()}});
+}
+
+/* ---------- dialog ---------- */
+const F=['name','contact','email','phone','site','stage','value','start','due','plat','pages','color','tags','brief'];
+let editing=null;
+$('#f-stage').innerHTML=STAGES.map(s=>`<option>${s}</option>`).join('');
+function openForm(c){
+  editing=c||null;$('#dlg-t').textContent=c?'Edit '+c.name:'New client';
+  const v=c||{stage:'Lead',color:'#2e6f8e',tags:[]};
+  const map={plat:'platform',due:'due',tags:'tags'};
+  F.forEach(k=>{const el=$('#f-'+k),f=map[k]||k;let x=v[f];if(k==='tags')x=(v.tags||[]).join(', ');if(k==='color')x=color(v.color);el.value=x??''});
+  $('#dlg').showModal();$('#f-name').focus();
+}
+$('#cf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const g=k=>$('#f-'+k).value.trim();
+  if(!g('name')){$('#f-name').focus();return}
+  const base=editing?Object.assign({},editing,{sample:false}):{id:newId(),tasks:[],log:[{at:Date.now(),t:'Client added'}]};
+  Object.assign(base,{name:g('name'),contact:g('contact'),email:g('email'),phone:g('phone'),site:g('site'),value:+g('value')||0,start:g('start'),due:g('due'),platform:g('plat'),pages:+g('pages')||0,color:g('color'),brief:g('brief'),tags:[...new Set(g('tags').split(',').map(t=>t.trim()).filter(Boolean))]});
+  if(editing&&editing.stage!==g('stage'))base.log=[{at:Date.now(),t:'Moved to '+g('stage')},...base.log];
+  base.stage=g('stage');
+  $('#dlg').close();
+  persist(base,editing?'Saved':'Client added');
+  if(!editing)location.hash='c-'+base.id;
+});
+
+/* ---------- events ---------- */
+let tt=0,undoFn=null;
+function toast(t,undo){$('#toast-t').textContent=t;undoFn=undo||null;$('#toast-b').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,undo?7000:3000)}
+$('#toast-b').onclick=()=>{$('#toast').hidden=true;if(undoFn)undoFn()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,c=cur(),i=+b.dataset.i;
+  if(a==='new')openForm(null);
+  else if(a==='close')$('#dlg').close();
+  else if(a==='edit'&&c)openForm(c);
+  else if(a==='del'&&c)remove(c);
+  else if(a==='tagfilter'){filt.tag=b.dataset.tag;location.hash='clients'}
+  else if(a==='tagpick'){filt.tag=filt.tag===b.dataset.tag?'':b.dataset.tag;route()}
+  else if(a==='untag'&&c){const tags=c.tags.filter((_,j)=>j!==i);persist(Object.assign({},c,{tags}))}
+  else if(a==='tick'&&c){const tasks=c.tasks.map((t,j)=>j===i?{t:t.t,d:!t.d}:t);persist(Object.assign({},c,{tasks}))}
+  else if(a==='untask'&&c){const old=c,tasks=c.tasks.filter((_,j)=>j!==i);persist(Object.assign({},c,{tasks}));toast('Task deleted',()=>persist(old))}
+  else if(a==='clearsample'){const gone=clients.filter(x=>x.sample);clients=clients.filter(x=>!x.sample);if(mode==='local'){try{localStorage.setItem(LS,JSON.stringify(clients))}catch(err){}}else if(!readOnly)gone.forEach(x=>{queue[x.id]=(queue[x.id]||Promise.resolve()).then(()=>db.collection('clients').doc(x.id).delete()).catch(()=>{})});route();toast(`Removed ${plural(gone.length,'sample client')}`,()=>gone.forEach(x=>persist(x)))}
+  else if(a==='shot'&&c)$('#shotfile').click();
+  else if(a==='unshot'&&c){const n=Object.assign({},c);delete n.shot;persist(n,'Screenshot removed')}
+});
+document.addEventListener('submit',e=>{
+  const c=cur();if(!c)return;
+  if(e.target.id==='taskf'){e.preventDefault();const v=$('#newtask').value.trim();if(!v)return;$('#newtask').value='';persist(Object.assign({},c,{tasks:[...c.tasks,{t:v,d:false}]}));route();$('#newtask').focus()}
+  if(e.target.id==='notef'){e.preventDefault();const v=$('#newnote').value.trim();if(!v)return;$('#newnote').value='';persist(Object.assign({},c,{log:[{at:Date.now(),t:v},...c.log]}),'Note added');route()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='addtag'&&(e.key==='Enter'||e.key===',')){e.preventDefault();const c=cur(),v=e.target.value.trim().replace(/,/g,'');if(!c||!v)return;if(!c.tags.includes(v))persist(Object.assign({},c,{tags:[...c.tags,v]}));e.target.value='';route();$('#addtag').focus()}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){filt.q=e.target.value;listClients()}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='fs'){filt.stage=e.target.value;listClients()}
+  if(e.target.id==='so'){filt.sort=e.target.value;listClients()}
+});
+$('#shotfile').addEventListener('change',async e=>{
+  const f=e.target.files[0],c=cur();e.target.value='';if(!f||!c)return;
+  try{
+    const img=await createImageBitmap(f),w=Math.min(800,img.width),h=Math.round(img.height*w/img.width),hh=Math.min(h,Math.round(w*1.6));
+    const cv=document.createElement('canvas');cv.width=w;cv.height=hh;cv.getContext('2d').drawImage(img,0,0,w,h);
+    let q=.78,url=cv.toDataURL('image/jpeg',q);while(url.length>180000&&q>.35){q-=.1;url=cv.toDataURL('image/jpeg',q)}
+    persist(Object.assign({},c,{shot:url}),'Screenshot saved');
+  }catch(err){toast('That image could not be read')}
+});
+/* drag and drop between stages */
+let dragId=null;
+document.addEventListener('dragstart',e=>{const k=e.target.closest&&e.target.closest('.card[data-id]');if(k){dragId=k.dataset.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)}});
+document.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.closest('.col');if(col&&dragId){e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')}});
+document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('.col');document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'));if(col&&dragId){e.preventDefault();setStage(byId(dragId),col.dataset.stage)}dragId=null});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
+
+route();boot();
+}
+</script>
+</body>
+</html>
